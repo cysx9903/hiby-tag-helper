@@ -13,7 +13,7 @@
 
 ## 下载与安装
 
-- 从 [Releases](../../releases) 下载最新 APK
+- 从 [Releases](https://github.com/cysx9903/hiby-tag-helper/releases) 下载最新 APK
 - 包名：`com.lztz0001.hibytag`
 - 版本：1.0-release（versionCode 2）
 - 要求 Android 7.0（API 24）及以上
