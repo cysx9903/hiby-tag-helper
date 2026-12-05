@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>海贝标签助手 · 手机版</title>
+<style>
+  :root{
+    --bg:#f4f6fa;--panel:#fff;--ink:#1b2233;--muted:#7c879e;--line:#e6eaf2;
+    --accent:#2f6df6;--soft:#eaf1ff;--ok:#10a37f;--okbg:#e6f7f1;--bad:#e05252;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+  button,input,textarea{font-family:inherit;font-size:inherit}
+  button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;color:var(--ink)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button:disabled{opacity:.45}
+  input,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;width:100%}
+  input:focus,textarea:focus{border-color:var(--accent)}
+  .wrap{padding:16px 14px 110px;max-width:720px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#3b7cff,#6aa6ff);
+    display:grid;place-items:center;color:#fff;font-size:21px}
+  h1{font-size:17px;margin:0}.sub{color:var(--muted);font-size:12px;margin:2px 0 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:9px;align-items:center}
+  .row>*{min-width:0}
+  .folder-name{margin-top:9px;font-size:13px;color:var(--muted);word-break:break-all}
+  .opts{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+  .opts label{display:flex;align-items:center;gap:6px;color:#4a556c;font-size:13px}
+  .opts input{width:17px;height:17px;accent-color:var(--accent)}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+  .btns button{padding:12px}
+  .btns .wide{grid-column:1/-1}
+  .track{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #f0f2f7}
+  .track:last-child{border-bottom:0}
+  .track input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);flex:none}
+  .tinfo{flex:1;min-width:0}
+  .tname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tsub{color:var(--muted);font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chips{display:flex;gap:4px;flex:none}
+  .chip{font-size:10px;padding:3px 7px;border-radius:20px;background:#f5f7fb;color:var(--muted);border:1px solid var(--line)}
+  .chip.on{background:var(--okbg);border-color:#c9ecdf;color:var(--ok)}
+  .empty{text-align:center;color:var(--muted);padding:44px 12px;line-height:1.9}
+  .tabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+  .tabs button{flex:1;min-width:66px;padding:8px 4px;font-size:12px;border-radius:9px}
+  .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .badge{font-size:11px;opacity:.85}
+  .fmts{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+  .fmts button{padding:6px 10px;font-size:11px;border-radius:20px}
+  .fmts button.on{background:var(--soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+  .rep{font-size:10px;background:#fff3e0;color:#b26a00;border:1px solid #ffe0b2;padding:2px 6px;border-radius:20px}
+  .done-mark{font-size:10px;background:var(--okbg);color:var(--ok);border:1px solid #c9ecdf;padding:2px 6px;border-radius:20px}
+  #sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;
+    box-shadow:0 -8px 40px rgba(20,30,50,.18);max-height:88vh;overflow:auto;z-index:20;
+    transform:translateY(105%);transition:transform .22s;padding:16px 16px 26px}
+  #sheet.open{transform:translateY(0)}
+  .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .sheet-head b{font-size:15px;word-break:break-all}
+  .sheet-head span{font-size:12px;color:var(--muted);word-break:break-all}
+  .close{border:0;background:#f2f4f8;border-radius:50%;width:30px;height:30px;padding:0;font-size:17px;flex:none}
+  .sec-title{font-weight:700;font-size:13px;margin:16px 0 9px}
+  .cover-row{display:flex;gap:12px;align-items:flex-start}
+  .cover{width:96px;height:96px;border-radius:10px;object-fit:cover;background:#f0f2f7;flex:none}
+  .cover-ph{width:96px;height:96px;border-radius:10px;background:#f0f2f7;border:1px dashed #ccd4e3;
+    display:grid;place-items:center;color:#a5aec1;font-size:12px;flex:none}
+  .cover-actions{display:flex;flex-direction:column;gap:7px;flex:1}
+  .cover-actions button{padding:8px}
+  .hint{color:var(--muted);font-size:12px;line-height:1.6}
+  .cand{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;gap:9px;align-items:center;margin-bottom:7px}
+  .cand img{width:42px;height:42px;border-radius:6px;object-fit:cover;background:#f0f2f7;flex:none}
+  .cand div{flex:1;min-width:0}
+  .cand b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cand span{font-size:11px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cand button{padding:6px 10px;font-size:12px;flex:none}
+  textarea{height:150px;font-size:12px;line-height:1.65;resize:vertical}
+  #progress{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+    padding:12px 16px;z-index:30;display:none}
+  .pbar{height:6px;background:#edf0f6;border-radius:6px;overflow:hidden;margin-top:8px}
+  .pfill{height:100%;background:var(--accent);width:0;transition:width .2s}
+  #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1b2233;color:#fff;
+    padding:10px 16px;border-radius:9px;z-index:50;opacity:0;transition:.2s;pointer-events:none;font-size:13px;max-width:88vw;text-align:center}
+  #toast.show{opacity:1}
+  .mask{position:fixed;inset:0;background:rgba(15,22,38,.45);display:none;place-items:center;z-index:40}
+  .modal{background:#fff;border-radius:14px;padding:18px;width:90vw;max-height:75vh;overflow:auto}
+  .res{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid #f0f2f7;font-size:13px}
+  .tag{font-size:11px;padding:2px 7px;border-radius:20px;height:fit-content;flex:none}
+  .tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:#fdecec;color:var(--bad)}
+  .res-err{color:var(--bad);font-size:12px}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">♪</div>
+    <div><h1>海贝标签助手 · 手机版</h1><p class="sub">封面歌词直接内嵌，拷进播放器即可</p></div>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <button class="primary" style="flex:1" onclick="call('pickFolder')">选择音乐文件夹</button>
+      <button onclick="call('openOutput')" id="openBtn" style="display:none">打开</button>
+    </div>
+    <div class="folder-name" id="folder">尚未选择文件夹</div>
+    <div class="opts">
+      <label><input type="checkbox" id="merge"> 合并译词</label>
+      <label><input type="checkbox" id="sidecar"> 另存同名文件（WAV 自动）</label>
+      <label><input type="checkbox" id="deep" checked> 深度覆盖旧封面</label>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6">
+      深度覆盖：写入 WAV 时移除目录里的 cover/folder/front 封面图，让海贝显示每首歌自己的同名封面。
+    </div>
+  </div>
+
+  <div class="btns">
+    <button class="primary wide" id="autoAll" onclick="autoAll()">自动匹配全部</button>
+    <button id="autoSel" onclick="autoSelected()">匹配勾选</button>
+    <button id="applySel" onclick="applySelected()">写入勾选</button>
+    <button class="wide" id="applyAll" onclick="applyAll()">全部写入音频文件</button>
+    <button id="clearSel" onclick="clearSelected()">清除勾选暂存</button>
+    <button class="wide" onclick="rescan()">重新扫描（识别已写入的歌）</button>
+  </div>
+
+  <div class="card">
+    <div class="tabs" id="tabs">
+      <button data-view="todo" class="on">待处理 <span class="badge" id="nTodo">0</span></button>
+      <button data-view="done">已写入 <span class="badge" id="nDone">0</span></button>
+      <button data-view="dup">重复 <span class="badge" id="nDup">0</span></button>
+      <button data-view="all">全部 <span class="badge" id="nAll">0</span></button>
+    </div>
+    <div class="fmts" id="fmts"></div>
+    <div class="row" style="margin-bottom:6px">
+      <input type="checkbox" id="checkAll" style="width:19px;height:19px;accent-color:var(--accent)" onchange="toggleAll(this.checked)">
+      <div style="flex:1;color:var(--muted);font-size:12px" id="counter">扫描后显示歌曲</div>
+    </div>
+    <div id="list"><div class="empty">点上方「选择音乐文件夹」<br>授权后自动扫描里面的音频</div></div>
+  </div>
+</div>
+
+<div id="sheet">
+  <div class="sheet-head">
+    <div style="flex:1"><b id="sTitle"></b><br><span id="sSub"></span></div>
+    <button class="close" onclick="closeSheet()">×</button>
+  </div>
+  <div class="sec-title">封面</div>
+  <div class="cover-row">
+    <img class="cover" id="sCover" style="display:none">
+    <div class="cover-ph" id="sCoverPh">暂无封面</div>
+    <div class="cover-actions">
+      <button onclick="document.getElementById('coverFile').click()">上传图片</button>
+      <button id="rmCover" onclick="removeCover()">移除封面</button>
+      <div class="hint">自动缩放到 1000px 内</div>
+    </div>
+  </div>
+  <div class="sec-title">在线搜索</div>
+  <div class="row"><input id="searchText"><button class="primary" onclick="doSearch()">搜索</button></div>
+  <div id="cands" style="margin-top:9px"></div>
+  <div class="sec-title">歌词（LRC，可直接编辑）</div>
+  <textarea id="lyricText" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap">
+    <button class="primary" style="flex:1" onclick="saveLyrics()">保存歌词</button>
+    <button style="flex:1" onclick="document.getElementById('lrcFile').click()">上传 .lrc</button>
+    <button id="rmLyrics" onclick="removeLyrics()">移除</button>
+  </div>
+  <div class="hint" id="sErr" style="margin-top:10px"></div>
+</div>
+
+<div id="progress"><div class="row" style="justify-content:space-between"><span id="pMsg">处理中…</span><span id="pNum"></span></div><div class="pbar"><div class="pfill" id="pFill"></div></div></div>
+<div id="toast"></div>
+
+<div class="mask" id="resultMask"><div class="modal">
+  <b>写入结果</b><div id="resultBody" style="margin-top:10px"></div>
+  <button class="primary" style="width:100%;margin-top:14px" onclick="document.getElementById('resultMask').style.display='none'">知道了</button>
+</div></div>
+
+<input type="file" id="coverFile" accept="image/*">
+<input type="file" id="lrcFile" accept=".lrc,.txt,text/plain">
+
+<script>
+let tracks=[],picked=new Set(),sel=null,cands=[],seq=0,working=false;
+let view='todo',fmtFilter='all',dupIds=new Set(),doneIds=new Set();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>s?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'--:--';
+
+window.__cb={};
+window.__fire=(id,json)=>{const f=window.__cb[id];if(f){delete window.__cb[id];f(JSON.parse(json));}};
+window.__progress=(msg,done,total)=>{
+  $('pMsg').textContent=msg||'处理中…';$('pNum').textContent=`${done||0} / ${total||0}`;
+  $('pFill').style.width=(total?done/total*100:0)+'%';
+  $('progress').style.display='block';
+};
+window.__hideProgress=()=>setTimeout(()=>$('progress').style.display='none',500);
+window.__folderPicked=name=>{$('folder').textContent='已选择：'+name;toast('文件夹已授权，正在扫描…');refresh();};
+function call(name,...args){
+  return new Promise(resolve=>{
+    const id='c'+(++seq);window.__cb[id]=resolve;
+    window.Android[name](id,...args.map(a=>typeof a==='object'?JSON.stringify(a):String(a)));
+  });
+}
+function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),2600);}
+// 规范化歌名：去扩展名、去 (1)/副本、去音质标签、去标点空白，用于去重
+function normKey(t){
+  const clean=s=>String(s||'').toLowerCase()
+    .replace(/\.[a-z0-9]{2,4}$/,'')
+    .replace(/[（(]\s*\d+\s*[）)]/g,'')
+    .replace(/[（(][^）)]*(lossless|无损|hi-?res|flac|wav|发烧|典藏|remaster|live)[^）)]*[）)]/gi,'')
+    .replace(/[\[【][^\]】]*[\]】]/g,'')
+    .replace(/[\s\-_—+&·.,!！?？:：;；"'“”‘’\/\\]/g,'');
+  return clean(t.artist||'')+'|'+clean(t.title||t.name);
+}
+// 文件格式归类：按扩展名归一为 FLAC / WAV / MP3 / M4A / 其他
+function fmtOf(t){
+  const m=String(t.name||'').toLowerCase().match(/\.([a-z0-9]+)$/);
+  const e=m?m[1]:'';
+  if(e==='flac')return 'FLAC';
+  if(e==='wav')return 'WAV';
+  if(e==='mp3')return 'MP3';
+  if(e==='m4a'||e==='m4b'||e==='mp4'||e==='aac')return 'M4A';
+  return '其它';
+}
+function renderFmts(){
+  const counts={};
+  tracks.forEach(t=>{const f=fmtOf(t);counts[f]=(counts[f]||0)+1;});
+  const order=['FLAC','WAV','MP3','M4A','其它'].filter(f=>counts[f]);
+  if(fmtFilter!=='all'&&order.indexOf(fmtFilter)<0)fmtFilter='all';
+  const box=$('fmts');
+  box.innerHTML=`<button data-fmt="all" class="${fmtFilter==='all'?'on':''}">全部格式 ${tracks.length}</button>`
+    +order.map(f=>`<button data-fmt="${f}" class="${fmtFilter===f?'on':''}">${f} ${counts[f]}</button>`).join('');
+  box.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{
+    fmtFilter=b.dataset.fmt;
+    document.querySelectorAll('#fmts button').forEach(x=>x.classList.toggle('on',x===b));
+    const vis=new Set(visible().map(t=>t.id));
+    picked=new Set([...picked].filter(id=>vis.has(id)));
+    renderList();
+    $('counter').textContent=visible().length?`本页 ${visible().length} 首${picked.size?' · 已勾选 '+picked.size:''}`:'本页没有歌曲';
+  });
+}
+function regroup(){
+  renderFmts();
+  // 已写入：封面和歌词都齐全才算完成。
+  // 注意：不少 WAV/Hi-Res 母带自带封面但没歌词，若按「有其一即已写入」
+  // 会把它们从待处理页隐藏，导致用户无法覆盖旧封面。这里改为「两者都全」。
+  doneIds=new Set(tracks.filter(t=>t.originalCover&&t.originalLyrics).map(t=>t.id));
+  // 去重：同「歌手|歌名」只留第一条，其余标为重复
+  const seen=new Set();dupIds=new Set();
+  tracks.forEach(t=>{
+    const k=normKey(t);
+    if(seen.has(k))dupIds.add(t.id);else seen.add(k);
+  });
+  $('nTodo').textContent=tracks.filter(t=>!doneIds.has(t.id)&&!dupIds.has(t.id)).length;
+  $('nDone').textContent=doneIds.size;
+  $('nDup').textContent=dupIds.size;
+  $('nAll').textContent=tracks.length;
+}
+function visible(){
+  let list;
+  if(view==='todo')list=tracks.filter(t=>!doneIds.has(t.id)&&!dupIds.has(t.id));
+  else if(view==='done')list=tracks.filter(t=>doneIds.has(t.id));
+  else if(view==='dup')list=tracks.filter(t=>dupIds.has(t.id));
+  else list=tracks;
+  return fmtFilter==='all'?list:list.filter(t=>fmtOf(t)===fmtFilter);
+}
+async function refresh(){
+  const r=await call('listTracks');tracks=r.tracks||[];
+  if(sel&&!tracks.some(t=>t.id===sel)){sel=null;cands=[];closeSheet();}
+  regroup();
+  // 清掉已不存在或不再可见的勾选，默认不选
+  const vis=new Set(visible().map(t=>t.id));
+  picked=new Set([...picked].filter(id=>vis.has(id)));
+  renderList();
+  const v=visible();
+  $('counter').textContent=v.length?`本页 ${v.length} 首${picked.size?' · 已勾选 '+picked.size:''}`:'本页没有歌曲';
+}
+function renderList(){
+  const box=$('list');const v=visible();
+  if(!tracks.length){box.innerHTML='<div class="empty">点上方「选择音乐文件夹」<br>授权后自动扫描里面的音频</div>';return;}
+  if(!v.length){box.innerHTML='<div class="empty">这一页暂时没有歌曲</div>';return;}
+  box.innerHTML=v.map(t=>`<div class="track">
+    <input type="checkbox" ${picked.has(t.id)?'checked':''} data-pick="${t.id}">
+    <div class="tinfo" data-open="${t.id}">
+      <div class="tname">${esc(t.title||t.name)} ${view==='dup'?'<span class="rep">重复</span>':''}${doneIds.has(t.id)?'<span class="done-mark">已写入</span>':''}</div>
+      <div class="tsub">${esc(t.artist||'未知歌手')} · ${fmt(t.duration)} · ${esc(t.name)}${t.error?' · '+esc(t.error):''}</div>
+    </div>
+    <div class="chips"><span class="chip ${t.cover?'on':''}">封面</span><span class="chip ${t.lyrics?'on':''}">歌词</span></div>
+  </div>`).join('');
+  box.querySelectorAll('[data-pick]').forEach(el=>el.onchange=()=>{el.checked?picked.add(el.dataset.pick):picked.delete(el.dataset.pick);$('counter').textContent=`本页 ${v.length} 首${picked.size?' · 已勾选 '+picked.size:''}`;});
+  box.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>{sel=el.dataset.open;cands=[];openSheet();});
+  $('checkAll').checked=v.length>0&&v.every(t=>picked.has(t.id));
+}
+function toggleAll(on){visible().forEach(t=>on?picked.add(t.id):picked.delete(t.id));renderList();$('counter').textContent=`本页 ${visible().length} 首${picked.size?' · 已勾选 '+picked.size:''}`;}
+async function rescan(){toast('正在重新扫描…');await call('rescan');await refresh();toast('扫描完成，已识别文件里的封面歌词');}
+function openSheet(){
+  const t=tracks.find(x=>x.id===sel);if(!t)return;
+  $('sTitle').textContent=t.title||t.name;
+  $('sSub').textContent=(t.artist||'未知歌手')+' · '+t.name+(t.error?' · '+t.error:'');
+  const c=$('sCover');const id=t.id;
+  if(t.cover){
+    c.src='';c.style.display='block';$('sCoverPh').style.display='none';
+    call('getCover',id).then(r=>{
+      if(sel!==id)return;
+      if(r.base64)c.src='data:image/jpeg;base64,'+r.base64;
+      else{c.style.display='none';$('sCoverPh').style.display='grid';}
+    });
+  } else{c.style.display='none';$('sCoverPh').style.display='grid';}
+  $('rmCover').style.display=t.cover?'block':'none';
+  $('lyricText').value=t.lyrics||'';
+  $('rmLyrics').style.display=t.lyrics?'block':'none';
+  $('searchText').value=(t.artist?t.artist+' ':'')+(t.title||t.name);
+  $('sErr').textContent=t.support?'':(t.error||'该格式暂不支持内嵌');
+  renderCands();$('sheet').classList.add('open');
+}
+function closeSheet(){$('sheet').classList.remove('open');}
+function renderCands(){
+  $('cands').innerHTML=cands.length?cands.map(c=>`<div class="cand">
+    ${c.picUrl?`<img src="${esc(c.picUrl)}" onerror="this.style.visibility='hidden'">`:'<div style="width:42px;height:42px;border-radius:6px;background:#f0f2f7;flex:none"></div>'}
+    <div><b>${esc(c.title)}</b><span>${esc(c.artist)} · ${esc(c.album)} · ${fmt(c.duration)} · ${c.source==='qq'?'QQ音乐':'网易云'}</span></div>
+    <button onclick="useCandidate('${esc(c.id)}','${esc(c.source)}')">用这个</button>
+  </div>`).join(''):'<div class="hint">搜索后选一条结果，封面和歌词一起抓取</div>';
+}
+async function doSearch(){
+  if(!$('searchText').value.trim())return;
+  toast('正在搜索…');const r=await call('search',$('searchText').value.trim());
+  cands=r.candidates||[];renderCands();if(r.error)toast(r.error);
+}
+async function useCandidate(id,source){
+  closeSheet();await doFetch({id,source});openSheet();
+}
+async function doFetch(candidate){
+  if(working){toast('正在处理中');return;}working=true;
+  const ids=sel?[sel]:[...picked];
+  const r=await call('fetch',ids,candidate||null,$('merge').checked?'1':'');
+  working=false;await refresh();if(sel)openSheet();
+  toast(r.message||'匹配完成');
+}
+function autoAll(){sel=null;picked=new Set(visible().map(t=>t.id));renderList();doFetch(null);}
+function autoSelected(){if(!picked.size)return toast('请先勾选');sel=null;doFetch(null);}
+async function apply(ids){
+  if(!ids.length)return toast('请先勾选歌曲');
+  working=true;
+  const r=await call('apply',ids,$('sidecar').checked?'1':'',$('deep').checked?'1':'');
+  working=false;await refresh();
+  $('resultBody').innerHTML=(r.results||[]).map(x=>`<div class="res">
+    <span class="tag ${x.ok?'ok':'bad'}">${x.ok?'成功':'失败'}</span>
+    <div style="flex:1">${esc(x.name)}${x.ok?`<div class="hint">封面${x.cover?'已写入':'无'} · 歌词${x.lyrics?'已写入':'无'}${x.note?' · '+esc(x.note):''}</div>`:`<div class="res-err">${esc(x.error||'')}</div>`}</div>
+  </div>`).join('');
+  $('resultMask').style.display='grid';
+}
+function applyAll(){if(!tracks.length)return toast('请先扫描歌曲');picked=new Set(visible().map(t=>t.id));renderList();apply([...picked]);}
+function applySelected(){if(!picked.size)return toast('请先勾选');apply([...picked]);}
+async function clearSelected(){
+  if(!picked.size)return toast('请先勾选');
+  await call('clear',[...picked],'');await refresh();if(sel)openSheet();toast('已清除暂存');
+}
+async function removeCover(){await call('clear',[sel],'cover');await refresh();openSheet();}
+async function removeLyrics(){await call('clear',[sel],'lyrics');await refresh();openSheet();}
+async function saveLyrics(){
+  const text=$('lyricText').value;if(!text.trim())return toast('歌词为空');
+  const r=await call('setLyrics',sel,text);await refresh();openSheet();toast(r.error||'歌词已暂存');
+}
+$('coverFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const reader=new FileReader();reader.onload=async()=>{
+    const b64=String(reader.result).split(',')[1];
+    const r=await call('setCover',sel,b64);e.target.value='';
+    await refresh();openSheet();toast(r.error||'封面已暂存');
+  };reader.readAsDataURL(f);
+};
+$('lrcFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const buf=await f.arrayBuffer();let text=new TextDecoder('utf-8').decode(buf);
+  if(text.includes('\ufffd')){try{text=new TextDecoder('gbk').decode(buf);}catch(x){}}
+  const r=await call('setLyrics',sel,text);e.target.value='';
+  await refresh();openSheet();toast(r.error||'歌词已导入');
+};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  view=b.dataset.view;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  const vis=new Set(visible().map(t=>t.id));
+  picked=new Set([...picked].filter(id=>vis.has(id)));
+  renderList();
+  $('counter').textContent=visible().length?`本页 ${visible().length} 首${picked.size?' · 已勾选 '+picked.size:''}`:'本页没有歌曲';
+});
+refresh();
+</script>
+</body>
+</html>
